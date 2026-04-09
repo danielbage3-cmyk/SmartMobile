@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SmartMobile</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(135deg, #1e1e2f, #2c2c54);
+      color: white;
+      text-align: center;
+    }
+
+    h1 {
+      background: black;
+      padding: 15px;
+    }
+
+    input, button {
+      margin: 5px;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    button {
+      background: #ff4757;
+      color: white;
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      padding: 20px;
+    }
+
+    .card {
+      background: #2f3542;
+      padding: 10px;
+      border-radius: 15px;
+    }
+
+    img {
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    .ad {
+      background: yellow;
+      color: black;
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>📱 SmartMobile</h1>
+
+<div class="ad">Ad Space (AdSense)</div>
+
+<!-- 🔍 Search -->
+<input type="text" id="search" placeholder="Search Mobile..." onkeyup="displayData()">
+
+<!-- 📤 Upload -->
+<h2>Add Mobile</h2>
+<input type="text" id="name" placeholder="Mobile Name">
+<input type="text" id="ram" placeholder="RAM">
+<input type="text" id="price" placeholder="Price">
+<input type="file" id="image">
+<button onclick="addMobile()">Add</button>
+
+<hr>
+
+<h2>All Mobiles</h2>
+<div class="grid" id="list"></div>
+
+<script>
+let mobiles = JSON.parse(localStorage.getItem("mobiles")) || [];
+
+function addMobile(){
+  let name = document.getElementById("name").value;
+  let ram = document.getElementById("ram").value;
+  let price = document.getElementById("price").value;
+  let image = document.getElementById("image").files[0];
+
+  let reader = new FileReader();
+  reader.onload = function(){
+    let mobile = {
+      name, ram, price,
+      image: reader.result,
+      likes: 0
+    };
+
+    mobiles.push(mobile);
+    localStorage.setItem("mobiles", JSON.stringify(mobiles));
+    displayData();
+  };
+
+  if(image) reader.readAsDataURL(image);
+}
+
+function displayData(){
+  let search = document.getElementById("search").value.toLowerCase();
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  mobiles
+  .filter(m => m.name.toLowerCase().includes(search))
+  .forEach((m, index) => {
+    list.innerHTML += `
+      <div class="card">
+        <img src="${m.image}">
+        <h3>${m.name}</h3>
+        <p>RAM: ${m.ram}</p>
+        <p>Price: ${m.price}</p>
+        <button onclick="like(${index})">❤️ ${m.likes}</button>
+      </div>
+    `;
+  });
+}
+
+function like(index){
+  mobiles[index].likes++;
+  localStorage.setItem("mobiles", JSON.stringify(mobiles));
+  displayData();
+}
+
+displayData();
+</script>
+
+</body>
+</html>
